@@ -1,0 +1,255 @@
+"""
+PDF Report Generator.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import (
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+from config.config import settings
+
+
+class ReportGenerator:
+
+    def __init__(self):
+
+        self.styles = getSampleStyleSheet()
+
+        self.title_style = self.styles["Heading1"]
+        self.title_style.alignment = TA_CENTER
+
+        self.heading_style = self.styles["Heading2"]
+
+        self.body_style = self.styles["BodyText"]
+
+    def generate(
+        self,
+        student: pd.DataFrame,
+        prediction: float,
+        burnout_risk: str,
+        placement: str,
+        model_name: str,
+        shap_df: pd.DataFrame,
+        study_plan: str,
+    ) -> Path:
+
+        settings.REPORT_DIR.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        filename = (
+            settings.REPORT_DIR
+            /
+            f"Academic_Report_{datetime.now():%Y%m%d_%H%M%S}.pdf"
+        )
+
+        doc = SimpleDocTemplate(str(filename))
+
+        story = []
+
+        story.append(
+            Paragraph(
+                "Student Performance AI Copilot",
+                self.title_style,
+            )
+        )
+
+        story.append(
+            Paragraph(
+                "Academic Performance Report",
+                self.heading_style,
+            )
+        )
+
+        story.append(Spacer(1,20))
+
+        # --------------------------------------------------
+
+        story.append(
+            Paragraph(
+                "Student Information",
+                self.heading_style,
+            )
+        )
+
+        rows = [["Field","Value"]]
+
+        for col in student.columns:
+
+            rows.append(
+
+                [
+
+                    col,
+
+                    str(student.iloc[0][col]),
+
+                ]
+
+            )
+
+        table = Table(rows)
+
+        table.setStyle(
+
+            TableStyle([
+
+                ("BACKGROUND",(0,0),(-1,0),colors.darkblue),
+
+                ("TEXTCOLOR",(0,0),(-1,0),colors.white),
+
+                ("GRID",(0,0),(-1,-1),1,colors.grey),
+
+                ("BOTTOMPADDING",(0,0),(-1,0),10),
+
+            ])
+
+        )
+
+        story.append(table)
+
+        story.append(Spacer(1,20))
+
+        # --------------------------------------------------
+
+        story.append(
+            Paragraph(
+                "Prediction Summary",
+                self.heading_style,
+            )
+        )
+
+        summary = [
+            ["Metric", "Value"],
+            ["Predicted GPA", f"{prediction:.2f}"],
+            ["Burnout Risk", burnout_risk],
+            ["Placement Readiness", placement],
+            ["Model Used", model_name],
+        ]
+
+        summary_table = Table(summary)
+
+        summary_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0,0), (-1,0), colors.darkblue),
+                ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+                ("GRID", (0,0), (-1,-1), 1, colors.grey),
+                ("BOTTOMPADDING", (0,0), (-1,0), 10),
+            ])
+        )
+
+        story.append(summary_table)
+
+        story.append(Spacer(1,20))
+
+        # --------------------------------------------------
+
+        story.append(
+
+            Paragraph(
+
+                "Top SHAP Features",
+
+                self.heading_style,
+
+            )
+
+        )
+
+        shap_rows = [["Feature","Importance"]]
+
+        for _, row in shap_df.head(10).iterrows():
+
+            shap_rows.append(
+
+                [
+
+                    row["Feature"],
+
+                    f"{row['SHAP_Value']:.4f}",
+
+                ]
+
+            )
+
+        shap_table = Table(shap_rows)
+
+        shap_table.setStyle(
+
+            TableStyle([
+
+                ("BACKGROUND",(0,0),(-1,0),colors.darkgreen),
+
+                ("TEXTCOLOR",(0,0),(-1,0),colors.white),
+
+                ("GRID",(0,0),(-1,-1),1,colors.grey),
+
+            ])
+
+        )
+
+        story.append(shap_table)
+
+        story.append(Spacer(1,20))
+
+        # --------------------------------------------------
+
+        story.append(
+
+            Paragraph(
+
+                "AI Personalized Study Plan",
+
+                self.heading_style,
+
+            )
+
+        )
+
+        story.append(
+
+            Paragraph(
+
+                study_plan.replace("\n","<br/>"),
+
+                self.body_style,
+
+            )
+
+        )
+
+        story.append(Spacer(1,20))
+
+        story.append(
+            Paragraph(
+                f"""
+                <b>Report Generated:</b>
+                {datetime.now():%d-%m-%Y %H:%M:%S}
+                <br/><br/>
+                <b>Generated By:</b>
+                Student Performance AI Copilot
+                <br/>
+                <b>Version:</b> 1.0
+                """,
+                self.body_style,
+            )
+        )
+
+        doc.build(story)
+
+        return filename

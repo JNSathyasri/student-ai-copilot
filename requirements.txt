@@ -1,0 +1,61 @@
+# ==========================
+# Core Data Science
+# ==========================
+numpy>=1.26.4
+pandas>=2.2.2
+scikit-learn>=1.5.1
+scipy>=1.13.1
+joblib>=1.4.2
+
+# ==========================
+# Machine Learning Models
+# ==========================
+xgboost>=2.1.0
+
+# ==========================
+# Explainable AI
+# ==========================
+shap>=0.46.0
+
+# ==========================
+# Visualization
+# ==========================
+plotly>=5.23.0
+matplotlib>=3.9.1
+
+# ==========================
+# Streamlit Dashboard
+# ==========================
+streamlit>=1.37.0
+
+# ==========================
+# RAG
+# ==========================
+langchain>=0.2.11
+langchain-community>=0.2.10
+langchain-google-genai>=1.0.8
+faiss-cpu>=1.8.0.post1
+sentence-transformers>=3.0.1
+
+# ==========================
+# Google Gemini
+# ==========================
+google-generativeai>=0.7.2
+google-genai
+
+# ==========================
+# Utilities
+# ==========================
+python-dotenv>=1.0.1
+tqdm>=4.66.4
+
+# ==========================
+# File Formats
+# ==========================
+openpyxl>=3.1.5
+
+# ==========================
+# Optional Notebook Support
+# ==========================
+jupyter>=1.1.1
+ipykernel>=6.29.5

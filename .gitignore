@@ -1,0 +1,89 @@
+# ==========================
+# Python
+# ==========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================
+# Virtual Environment
+# ==========================
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================
+# Environment Variables
+# ==========================
+.env
+
+# ==========================
+# Jupyter
+# ==========================
+.ipynb_checkpoints/
+
+# ==========================
+# IDE
+# ==========================
+.vscode/
+.idea/
+
+# ==========================
+# OS Files
+# ==========================
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Logs
+# ==========================
+logs/
+*.log
+
+# ==========================
+# Model Files
+# ==========================
+models/*.pkl
+models/*.joblib
+models/*.bin
+
+# ==========================
+# Vector Database
+# ==========================
+vectorstore/
+faiss_index/
+
+# ==========================
+# Streamlit Cache
+# ==========================
+.streamlit/
+
+# ==========================
+# Build
+# ==========================
+build/
+dist/
+*.egg-info/
+
+# ==========================
+# Python Cache
+# ==========================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================
+# Dataset Cache
+# ==========================
+data/processed/
+data/interim/
+
+# Keep raw datasets under Git only if they are very small.
+# For large datasets, store them outside the repository.
+
+# ==========================
+# Generated Project Outputs
+# ==========================
+reports/
+artifacts/
